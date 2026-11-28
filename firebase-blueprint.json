@@ -1,0 +1,496 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered ParkEase AI user profile with role and bounded favorites.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer", "owner", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "favorites": { "type": "array", "description": "Up to 50 saved property IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyOwner": {
+      "title": "PropertyOwner",
+      "description": "Private parking space host profile with private payout and verification status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "payoutMethod": { "type": "string", "enum": ["upi", "bank"] },
+        "payoutHandle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "kycStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "legalComplianceAccepted": { "type": "boolean" },
+        "verifiedBadge": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "phone", "email", "address", "payoutMethod", "payoutHandle", "kycStatus", "legalComplianceAccepted", "verifiedBadge", "createdAt", "updatedAt"]
+    },
+    "ShoppingDestination": {
+      "title": "ShoppingDestination",
+      "description": "Mall, shopping centre, supermarket, cinema, or shopping area anchor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["mall", "shopping_centre", "supermarket", "cinema", "shopping_area"] },
+        "area": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "maxLength": 80 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isSampleData": { "type": "boolean" }
+      },
+      "required": ["id", "name", "category", "area", "city", "lat", "lng", "isSampleData"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Private parking property near a shopping destination.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerAlias": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "propertyType": { "type": "string", "enum": ["empty_plot", "apartment_parking", "home_parking", "commercial_parking", "other_private"] },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "entranceLat": { "type": "number" },
+        "entranceLng": { "type": "number" },
+        "nearbyDestinationId": { "type": "string", "maxLength": 128 },
+        "nearbyDestinationName": { "type": "string", "maxLength": 140 },
+        "photoUrls": { "type": "array", "description": "Up to 6 parking photo paths or URLs" },
+        "totalSlots": { "type": "integer" },
+        "availableSlots": { "type": "integer" },
+        "vehicleTypes": { "type": "array", "description": "Up to 5 accepted vehicle types" },
+        "hourlyRate": { "type": "number" },
+        "minDurationHours": { "type": "integer" },
+        "dailyMaxPrice": { "type": "number" },
+        "overnightPrice": { "type": "number" },
+        "weekendMultiplier": { "type": "number" },
+        "extraHourRate": { "type": "number" },
+        "gracePeriodMinutes": { "type": "integer" },
+        "roundingPolicy": { "type": "string", "enum": ["half_hour", "full_hour", "exact_minute"] },
+        "availableDays": { "type": "array", "description": "Up to 7 day abbreviations" },
+        "openTime": { "type": "string", "maxLength": 16 },
+        "closeTime": { "type": "string", "maxLength": 16 },
+        "isTemporarilyClosed": { "type": "boolean" },
+        "covered": { "type": "boolean" },
+        "securityFeatures": { "type": "array", "description": "Up to 8 security features" },
+        "legalPermissionConfirmed": { "type": "boolean" },
+        "safetyChecklistCompleted": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "ratingAvg": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "ownerAlias", "name", "propertyType", "address",
+        "lat", "lng", "entranceLat", "entranceLng", "nearbyDestinationId", "nearbyDestinationName",
+        "photoUrls", "totalSlots", "availableSlots", "vehicleTypes", "hourlyRate",
+        "minDurationHours", "dailyMaxPrice", "overnightPrice", "weekendMultiplier", "extraHourRate",
+        "gracePeriodMinutes", "roundingPolicy", "availableDays", "openTime", "closeTime",
+        "isTemporarilyClosed", "covered", "securityFeatures", "legalPermissionConfirmed",
+        "safetyChecklistCompleted", "verificationStatus", "ratingAvg", "reviewCount",
+        "isSampleData", "createdAt", "updatedAt"
+      ]
+    },
+    "ParkingSlot": {
+      "title": "ParkingSlot",
+      "description": "Individual bookable parking bay within a property.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "vehicleType": { "type": "string", "enum": ["hatchback", "sedan", "suv", "ev", "two_wheeler"] },
+        "status": { "type": "string", "enum": ["available", "held", "occupied", "maintenance"] },
+        "currentBookingId": { "type": "string", "maxLength": 128 },
+        "heldUntil": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "propertyId", "ownerId", "slotCode", "vehicleType", "status", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Hourly parking reservation with transparent fee breakdown and QR payload.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingCode": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehicleNumber": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "vehicleType": { "type": "string", "enum": ["hatchback", "sedan", "suv", "ev", "two_wheeler"] },
+        "arrivalTime": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "expectedDurationHours": { "type": "integer" },
+        "hourlyRate": { "type": "number" },
+        "estimatedParkingCharge": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalEstimatedAmount": { "type": "number" },
+        "finalAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "ownerEarnings": { "type": "number" },
+        "status": { "type": "string", "enum": ["held", "confirmed", "checked_in", "completed", "cancelled", "refunded"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "refunded"] },
+        "qrPayload": { "type": "string", "minLength": 4, "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "bookingCode", "customerId", "customerName", "propertyId", "propertyName",
+        "ownerId", "slotId", "slotCode", "vehicleNumber", "vehicleType", "arrivalTime",
+        "expectedDurationHours", "hourlyRate", "estimatedParkingCharge", "platformFee",
+        "taxAmount", "totalEstimatedAmount", "finalAmount", "commissionRate",
+        "commissionAmount", "ownerEarnings", "status", "paymentStatus", "qrPayload",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ParkingSession": {
+      "title": "ParkingSession",
+      "description": "Active or completed QR check-in/checkout parking session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryTime": { "type": "string", "maxLength": 64 },
+        "exitTime": { "type": "string", "maxLength": 64 },
+        "extendedHours": { "type": "integer" },
+        "actualMinutes": { "type": "integer" },
+        "billedHours": { "type": "number" },
+        "baseCharge": { "type": "number" },
+        "extraHourCharge": { "type": "number" },
+        "finalTotal": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "propertyId", "ownerId", "customerId", "slotId", "entryTime", "extendedHours", "status", "createdAt", "updatedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Driver registered vehicle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "plateNumber": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "vehicleType": { "type": "string", "enum": ["hatchback", "sedan", "suv", "ev", "two_wheeler"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "label", "plateNumber", "vehicleType", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Verified Razorpay or wallet payment transaction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["upi", "card", "netbanking", "wallet"] },
+        "gateway": { "type": "string", "enum": ["razorpay"] },
+        "razorpayOrderId": { "type": "string", "maxLength": 128 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 128 },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["created", "verified", "failed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "customerId", "ownerId", "amount", "method", "gateway", "razorpayOrderId", "verified", "status", "createdAt"]
+    },
+    "Commission": {
+      "title": "Commission",
+      "description": "Platform commission and owner net earnings ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grossAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "gatewayFee": { "type": "number" },
+        "ownerNetAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "paymentId", "propertyId", "ownerId", "grossAmount", "commissionRate", "commissionAmount", "taxAmount", "gatewayFee", "ownerNetAmount", "createdAt"]
+    },
+    "OwnerPayout": {
+      "title": "OwnerPayout",
+      "description": "Owner payout withdrawal request and settlement tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "payoutMethod": { "type": "string", "enum": ["upi", "bank"] },
+        "payoutHandle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["requested", "processing", "paid", "rejected"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "amount", "payoutMethod", "payoutHandle", "status", "createdAt", "updatedAt"]
+    },
+    "Refund": {
+      "title": "Refund",
+      "description": "Customer booking refund record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["requested", "approved", "processed", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "customerId", "amount", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer rating and review for a parking property.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "propertyId", "bookingId", "customerId", "customerName", "rating", "comment", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for customer or host.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["booking", "session", "payment", "payout", "property", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Protected owner contact, listing report, lost vehicle help, or complaint.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["complaint", "report_listing", "lost_vehicle", "owner_message"] },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Platform promotional discount code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "discountPercent": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "validUntil": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "discountPercent", "maxDiscount", "active", "validUntil", "createdAt"]
+    },
+    "VerificationDocument": {
+      "title": "VerificationDocument",
+      "description": "Private owner identity and property authorization documents (admin & owner only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "enum": ["government_id", "ownership_proof", "noc_permission", "safety_photo"] },
+        "fileName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "summaryNote": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "propertyId", "docType", "fileName", "status", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global commission, tax, and gateway fee percentages.",
+      "type": "object",
+      "properties": {
+        "commissionRate": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "gatewayFeeRate": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commissionRate", "taxRate", "gatewayFeeRate", "updatedAt"]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Registered Firebase Cloud Messaging web push device token for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["customer", "owner", "admin"] },
+        "token": { "type": "string", "minLength": 10, "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["web"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "role", "token", "platform", "status", "createdAt", "updatedAt"]
+    },
+    "RealtimeAlert": {
+      "title": "RealtimeAlert",
+      "description": "Real-time booking and parking session status alert routed between drivers and property owners.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientRole": { "type": "string", "enum": ["customer", "owner"] },
+        "eventType": { "type": "string", "enum": ["new_booking", "booking_cancelled", "session_checked_in", "session_extended", "session_checked_out"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "fcmDispatched": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "senderId", "recipientId", "recipientRole", "eventType", "title", "body", "read", "fcmDispatched", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and bounded favorites (PII isolated to owner or admin)."
+    },
+    "/property_owners/{ownerId}": {
+      "schema": { "$ref": "#/entities/PropertyOwner" },
+      "description": "Owner KYC and payout details (isolated to owner or admin)."
+    },
+    "/shopping_destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/ShoppingDestination" },
+      "description": "Shopping malls, centres, supermarkets, and cinemas."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Private parking spaces (public/customers only read approved listings)."
+    },
+    "/parking_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/ParkingSlot" },
+      "description": "Individual bookable parking slots."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Hourly parking bookings."
+    },
+    "/parking_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ParkingSession" },
+      "description": "Check-in and checkout timer sessions."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Driver vehicles."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment records."
+    },
+    "/commissions/{commissionId}": {
+      "schema": { "$ref": "#/entities/Commission" },
+      "description": "Platform commission and owner net earnings ledger."
+    },
+    "/owner_payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/OwnerPayout" },
+      "description": "Owner payout requests and settlements."
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/Refund" },
+      "description": "Customer refund requests and settlements."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer ratings and reviews."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support tickets, reports, and protected owner communication."
+    },
+    "/promotions/{promotionId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Promotional discount codes."
+    },
+    "/verification_documents/{documentId}": {
+      "schema": { "$ref": "#/entities/VerificationDocument" },
+      "description": "Private verification documents (owner or admin only)."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform-wide commission and fee settings."
+    },
+    "/fcm_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmDeviceToken" },
+      "description": "User FCM push notification registration tokens (isolated to owner or admin)."
+    },
+    "/realtime_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/RealtimeAlert" },
+      "description": "Real-time booking and parking session status alerts between booking counterparties."
+    }
+  }
+}

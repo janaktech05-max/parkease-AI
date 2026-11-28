@@ -1,0 +1,6 @@
+{
+  "name": "ParkEase AI",
+  "description": "Turn Empty Spaces into Earning Spaces. AI-powered neighbourhood private parking marketplace near shopping centres.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
